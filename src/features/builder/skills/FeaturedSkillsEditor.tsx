@@ -16,7 +16,7 @@ export function FeaturedSkillsEditor() {
       <div className="space-y-4">
         {featuredWithRating.map((item, index) => (
           <FeaturedSkillItem
-            key={item.skill || index}
+            key={index}
             index={index}
             item={item}
             isFirst={index === 0}
