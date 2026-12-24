@@ -196,6 +196,72 @@ describe('Typography and spacing freedom', () => {
       expect(styles.educationEntryGroup.marginBottom).toBe(0)
       expect(styles.projectEntryGroup.marginBottom).toBe(0)
     })
+    it('clamps out-of-range, negative, and non-finite advanced layout settings in PDF styles', () => {
+      const tooHigh = createResumePdfStyles({
+        ...defaultSettings,
+        topBarHeight: 200,
+        contactGap: 99,
+        summaryGap: 99,
+        titleMetaGap: 99,
+        descriptionGap: 99,
+        workEntryGap: 99,
+        educationEntryGap: 99,
+        projectEntryGap: 99,
+      })
+
+      expect(tooHigh.accentRule.height).toBe(16)
+      expect(tooHigh.contactWrap.columnGap).toBe(24)
+      expect(tooHigh.summary.marginTop).toBe(20)
+      expect(tooHigh.entrySubtitle.marginTop).toBe(10)
+      expect(tooHigh.bulletList.marginTop).toBe(12)
+      expect(tooHigh.paragraph.marginTop).toBe(12)
+      expect(tooHigh.workEntryGroup.marginBottom).toBe(24)
+      expect(tooHigh.educationEntryGroup.marginBottom).toBe(24)
+      expect(tooHigh.projectEntryGroup.marginBottom).toBe(24)
+
+      const tooLow = createResumePdfStyles({
+        ...defaultSettings,
+        topBarHeight: -10,
+        contactGap: -5,
+        summaryGap: -5,
+        titleMetaGap: -5,
+        descriptionGap: -5,
+        workEntryGap: -50,
+        educationEntryGap: -10,
+        projectEntryGap: -10,
+      })
+
+      expect(tooLow.accentRule.height).toBe(0)
+      expect(tooLow.contactWrap.columnGap).toBe(0)
+      expect(tooLow.summary.marginTop).toBe(0)
+      expect(tooLow.entrySubtitle.marginTop).toBe(0)
+      expect(tooLow.bulletList.marginTop).toBe(0)
+      expect(tooLow.paragraph.marginTop).toBe(0)
+      expect(tooLow.workEntryGroup.marginBottom).toBe(0)
+      expect(tooLow.educationEntryGroup.marginBottom).toBe(0)
+      expect(tooLow.projectEntryGroup.marginBottom).toBe(0)
+
+      const nonFinite = createResumePdfStyles({
+        ...defaultSettings,
+        topBarHeight: Number.NaN,
+        contactGap: Number.POSITIVE_INFINITY,
+        summaryGap: Number.NaN,
+        titleMetaGap: Number.NaN,
+        descriptionGap: Number.NaN,
+        workEntryGap: Number.NaN,
+        educationEntryGap: Number.NaN,
+        projectEntryGap: Number.NaN,
+      })
+
+      expect(nonFinite.accentRule.height).toBe(3)
+      expect(nonFinite.contactWrap.columnGap).toBe(14)
+      expect(nonFinite.summary.marginTop).toBe(8)
+      expect(nonFinite.entrySubtitle.marginTop).toBe(1)
+      expect(nonFinite.bulletList.marginTop).toBe(3)
+      expect(nonFinite.workEntryGroup.marginBottom).toBe(8)
+      expect(nonFinite.educationEntryGroup.marginBottom).toBe(8)
+      expect(nonFinite.projectEntryGroup.marginBottom).toBe(8)
+    })
   })
 
   describe('F. Defaults preservation', () => {

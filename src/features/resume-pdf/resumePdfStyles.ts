@@ -3,6 +3,7 @@ import { type Settings } from '@/features/cv/model/types'
 import { PAGE_PADDING_HORIZONTAL, PAGE_PADDING_VERTICAL } from './resumePdfGeometry'
 import { resolveDateFont, resolvePdfFont } from './resumePdfFontHelpers'
 import {
+  clampPdfSetting,
   compact,
   MAX_PDF_LINE_HEIGHT,
   MIN_PDF_LINE_HEIGHT,
@@ -21,14 +22,14 @@ export function createResumePdfStyles(settings: Settings) {
   const sectionSpacing = scaleSpacing(settings.sectionSpacing, 0.6, 0, 30)
   const profileSpacing = scaleSpacing(settings.profileSpacing, 0.8, 0, 32)
 
-  const topBarHeight = settings.topBarHeight ?? 3
-  const contactGap = settings.contactGap ?? 14
-  const summaryGap = settings.summaryGap ?? 8
-  const titleMetaGap = settings.titleMetaGap ?? 1
-  const descriptionGap = settings.descriptionGap ?? 3
-  const workEntryGap = settings.workEntryGap ?? 8
-  const educationEntryGap = settings.educationEntryGap ?? 8
-  const projectEntryGap = settings.projectEntryGap ?? 8
+  const topBarHeight = clampPdfSetting(settings.topBarHeight, 3, 0, 16)
+  const contactGap = clampPdfSetting(settings.contactGap, 14, 0, 24)
+  const summaryGap = clampPdfSetting(settings.summaryGap, 8, 0, 20)
+  const titleMetaGap = clampPdfSetting(settings.titleMetaGap, 1, 0, 10)
+  const descriptionGap = clampPdfSetting(settings.descriptionGap, 3, 0, 12)
+  const workEntryGap = clampPdfSetting(settings.workEntryGap, 8, 0, 24)
+  const educationEntryGap = clampPdfSetting(settings.educationEntryGap, 8, 0, 24)
+  const projectEntryGap = clampPdfSetting(settings.projectEntryGap, 8, 0, 24)
   const languageLineHeight = compact(settings.languageLineHeight ?? lineHeight, 0, MIN_PDF_LINE_HEIGHT, MAX_PDF_LINE_HEIGHT)
   const bulletRowMarginBottom = scaleBulletRowMargin(lineHeight)
   // Wide enough for the bullet glyph in every core font (Courier is 0.6 em).

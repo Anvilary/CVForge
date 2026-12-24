@@ -3,6 +3,7 @@ import { type Profile, type Settings } from '@/features/cv/model/types'
 import { cleanText } from '@/shared/utils/resume-formatting'
 import { ResumePdfIcon, type ResumePdfIconName } from './ResumePdfIcons'
 import { resolveEntryLink } from './resolveEntryLink'
+import { clampPdfSetting } from './resumePdfLayoutHelpers'
 import { type PdfStyles } from './types'
 
 interface HeaderProps {
@@ -74,7 +75,7 @@ export function ResumePdfHeader({ profile, settings, styles }: HeaderProps) {
 
   return (
     <View style={styles.header}>
-      {(settings.topBarHeight ?? 3) > 0 && <View style={styles.accentRule} />}
+      {clampPdfSetting(settings.topBarHeight, 3, 0, 16) > 0 && <View style={styles.accentRule} />}
       {name && <Text style={styles.name}>{name}</Text>}
       {contactItems.length > 0 && <ContactBlock items={contactItems} styles={styles} color={settings.themeColor} />}
       {summary && <Text style={styles.summary}>{summary}</Text>}

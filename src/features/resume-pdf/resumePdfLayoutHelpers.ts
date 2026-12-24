@@ -4,12 +4,19 @@ export const DEFAULT_PDF_LINE_HEIGHT = 1.5
 export const MAX_PDF_LINE_HEIGHT = 2.0
 export const DEFAULT_BULLET_ROW_MARGIN = 1.0
 
+export function clampPdfSetting(value: number | undefined, fallback: number, min: number, max: number) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return fallback
+  return Math.min(Math.max(value, min), max)
+}
+
 export function compact(value: number, offset: number, min: number, max: number) {
-  return Math.min(Math.max(value + offset, min), max)
+  const safe = Number.isFinite(value) ? value : min - offset
+  return Math.min(Math.max(safe + offset, min), max)
 }
 
 export function scaleSpacing(value: number, factor: number, min: number, max: number) {
-  return Math.min(Math.max(value * factor, min), max)
+  const safe = Number.isFinite(value) ? value : 0
+  return Math.min(Math.max(safe * factor, min), max)
 }
 
 /**
