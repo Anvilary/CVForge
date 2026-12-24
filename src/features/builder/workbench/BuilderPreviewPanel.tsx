@@ -4,8 +4,10 @@ import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import { type CVState } from '@/features/cv/model/types'
+import { createExampleCV } from '@/features/cv/model/exampleCV'
 import { isEmptyCV } from '@/features/cv/model/isEmptyCV'
 import { MAX_REPORTED_CHARACTERS, unsupportedCharactersInCV } from '@/features/resume-pdf/pdfCharacterSupport'
+import { announce } from '@/shared/utils/announce'
 import { Icon } from '@/shared/components/ui/Icon'
 import { PreviewCanvas } from '@/shared/components/workbench/PreviewCanvas'
 import { PdfCanvasPreview } from './PdfCanvasPreview'
@@ -120,6 +122,13 @@ function PreviewStatus({ isUpdating, error, onRetry }: {
 }
 
 function EmptyPdfPreview() {
+  const { replaceState } = useCV()
+
+  const handleLoadExample = () => {
+    replaceState(createExampleCV())
+    announce('Loaded an ATS-ready example CV. Replace the sample details with your own.')
+  }
+
   return (
     <div className="flex h-full items-center justify-center bg-bg-inset p-6 text-center sm:p-10 lg:p-32">
       <div className="max-w-xs space-y-4 sm:space-y-6">
@@ -131,6 +140,14 @@ function EmptyPdfPreview() {
           <p className="text-xs leading-relaxed text-ink-3">
             Add profile details or an experience entry to generate the real-time PDF preview.
           </p>
+          <button
+            type="button"
+            onClick={handleLoadExample}
+            className="btn primary sm mx-auto justify-center"
+          >
+            <Icon name="spark" size={13} />
+            Load ATS-ready example
+          </button>
         </div>
       </div>
     </div>
