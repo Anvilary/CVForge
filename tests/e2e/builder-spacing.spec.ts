@@ -9,9 +9,6 @@ import { type CVState } from '../../src/features/cv/model/types'
 import { lineSpacingToLineHeight } from '../../src/features/resume-pdf/resumePdfLayoutHelpers'
 
 const exec = promisify(execFile)
-const SCRATCH_DIR =
-  process.env.SCRATCH_DIR ||
-  '/home/alteixeira20/.local/share/agy02-profile/home/.gemini/antigravity-cli/brain/ac63212a-fc61-4b8c-9d39-9b99b2c757b2/scratch/matrix'
 
 function createPopulatedCV(settingsOverride: Partial<CVState['settings']> = {}): CVState {
   const cv: CVState = JSON.parse(JSON.stringify(defaultCVState))
@@ -215,9 +212,10 @@ test('Builder Typography control is renamed to Line Spacing and supports 0 densi
   expect(pageErrors).toEqual([])
 })
 
-test('Generate visual check PDFs and PNGs across A4 and Letter for all fonts and densities', async ({ page }) => {
+test('Generate visual check PDFs and PNGs across A4 and Letter for all fonts and densities', async ({ page }, testInfo) => {
   test.setTimeout(240_000)
-  await mkdir(SCRATCH_DIR, { recursive: true })
+  const scratchDir = process.env.SCRATCH_DIR || testInfo.outputPath('matrix')
+  await mkdir(scratchDir, { recursive: true })
 
   const pageSizes: Array<'A4' | 'Letter'> = ['A4', 'Letter']
   const fontOptions = [
@@ -282,11 +280,11 @@ test('Generate visual check PDFs and PNGs across A4 and Letter for all fonts and
         expect(pdfPath).not.toBeNull()
 
         const pdfBuffer = await readFile(pdfPath!)
-        const targetPdf = path.join(SCRATCH_DIR, `${scenarioName}.pdf`)
+        const targetPdf = path.join(scratchDir, `${scenarioName}.pdf`)
         await writeFile(targetPdf, pdfBuffer)
 
         // Convert first page to PNG
-        const prefix = path.join(SCRATCH_DIR, scenarioName)
+        const prefix = path.join(scratchDir, scenarioName)
         await exec('pdftoppm', ['-png', '-r', '150', '-f', '1', '-l', '1', targetPdf, prefix])
 
         console.log(`Generated ${scenarioName}: ${pdfBuffer.length} bytes`)
