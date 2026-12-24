@@ -45,7 +45,7 @@ test('Analyzer Source Viewer renders uploaded PDF pages on canvas with zoom and 
     if (el.width === 0 || el.height === 0) return 0
     const ctx = el.getContext('2d', { willReadFrequently: true })
     if (!ctx) return 0
-    const data = ctx.getImageData(0, 0, Math.min(el.width, 200), Math.min(el.height, 200)).data
+    const data = ctx.getImageData(0, 0, el.width, el.height).data
     let nonWhite = 0
     for (let i = 0; i < data.length; i += 4) {
       if (data[i + 3] > 0 && (data[i] < 245 || data[i + 1] < 245 || data[i + 2] < 245)) {
