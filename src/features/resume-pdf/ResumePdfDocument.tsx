@@ -41,7 +41,7 @@ export function ResumePdfDocument({ state }: { state: CVState }) {
                 return <ResumePdfProjectSection key={sectionId} state={state} styles={styles} />
               case 'skills':
                 return hasPdfSkills(resume.skills)
-                  ? <ResumePdfSkills key={sectionId} skills={resume.skills} styles={styles} title={settings.sectionTitles.skills} />
+                  ? <ResumePdfSkills key={sectionId} skills={resume.skills} styles={styles} title={settings.sectionTitles.skills} headerStyle={settings.sectionHeaderStyle} />
                   : null
               case 'education':
                 return <ResumePdfEducationSection key={sectionId} state={state} styles={styles} />

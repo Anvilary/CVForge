@@ -34,6 +34,8 @@ function reduceCVState(state: CVState, action: Exclude<CVAction, { type: 'REPLAC
       return { ...state, resume: { ...state.resume, profile: { ...state.resume.profile, [action.field]: action.value } } }
     case 'UPDATE_SETTINGS_FIELD':
       return { ...state, settings: { ...state.settings, [action.field]: action.value } as CVState['settings'] }
+    case 'PATCH_SETTINGS':
+      return { ...state, settings: { ...state.settings, ...action.patch } }
     case 'ADD_SECTION_ITEM':
       return addSectionItem(state, action.sectionKey)
     case 'UPDATE_SECTION_ITEM':

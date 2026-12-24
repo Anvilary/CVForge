@@ -1,13 +1,12 @@
 'use client'
 
 import { useCV } from '@/features/cv/state/CVContext'
-import { NumberInput } from '@/features/builder/components/form/NumberInput'
 import { advancedLayoutControlGroups } from './advancedLayoutControls'
-import { SettingControl } from './SettingControl'
+import { RangeSettingControl } from './RangeSettingControl'
 
 function GroupLabel({ children }: { children: string }) {
   return (
-    <p className="text-[9px] font-semibold uppercase tracking-wider text-ink-4 mb-1.5">
+    <p className="text-[9px] font-semibold uppercase tracking-wider text-ink-4 mb-2">
       {children}
     </p>
   )
@@ -23,15 +22,17 @@ export function AdvancedPdfLayoutSettings() {
           <GroupLabel>{group.label}</GroupLabel>
           <div className={group.gridClassName}>
             {group.controls.map((control) => (
-              <SettingControl key={control.key} label={control.label} unit={control.unit}>
-                <NumberInput
-                  value={state.settings[control.key]}
-                  onChange={(val) => updateSettingsField(control.key, val)}
-                  min={control.min}
-                  max={control.max}
-                  step={control.step}
-                />
-              </SettingControl>
+              <RangeSettingControl
+                key={control.key}
+                label={control.label}
+                sliderLabel={control.sliderLabel}
+                unit={control.unit}
+                value={state.settings[control.key]}
+                onChange={(val) => updateSettingsField(control.key, val)}
+                min={control.min}
+                max={control.max}
+                step={control.step}
+              />
             ))}
           </div>
         </div>

@@ -17,6 +17,7 @@ export type IconName =
   | 'link'
   | 'circle'
   | 'circle-check'
+  | 'arrow-left'
   | 'arrow-right'
   | 'github'
   | 'spark'

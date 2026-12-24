@@ -42,6 +42,7 @@ export function useParserDocument() {
     setAnnouncement(`Analysis started for ${file.name}.`)
 
     let objectUrl = ''
+    let pdfBytes: Uint8Array | undefined
     try {
       const validationError = await validateAnalysisFile(file)
       if (!isCurrentAnalysisRequest(generation, generationRef.current, controller.signal)) return
@@ -51,6 +52,9 @@ export function useParserDocument() {
         return
       }
 
+      pdfBytes = new Uint8Array(await file.arrayBuffer())
+      if (!isCurrentAnalysisRequest(generation, generationRef.current, controller.signal)) return
+
       objectUrl = URL.createObjectURL(file)
       objectUrlRef.current = objectUrl
       const result = await analyzePdfImport(file, { signal: controller.signal })
@@ -59,10 +63,10 @@ export function useParserDocument() {
         return
       }
       if (result.success) {
-        setDocument({ fileName: file.name, objectUrl, ...result.analysis })
+        setDocument({ fileName: file.name, objectUrl, pdfBytes, ...result.analysis })
         setAnnouncement(`Analysis completed for ${file.name}.`)
       } else {
-        setDocument({ fileName: file.name, objectUrl, error: result.error })
+        setDocument({ fileName: file.name, objectUrl, pdfBytes, error: result.error })
         setAnnouncement(ANALYSIS_FAILED_ANNOUNCEMENT)
       }
     } catch (error) {
@@ -70,7 +74,7 @@ export function useParserDocument() {
       const message = error instanceof Error
         ? error.message
         : 'CVForge could not analyze this PDF.'
-      setDocument({ fileName: file.name, objectUrl, error: message })
+      setDocument({ fileName: file.name, objectUrl, pdfBytes, error: message })
       setAnnouncement(ANALYSIS_FAILED_ANNOUNCEMENT)
     } finally {
       if (generation === generationRef.current) {

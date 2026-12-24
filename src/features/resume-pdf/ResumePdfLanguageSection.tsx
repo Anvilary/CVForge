@@ -13,7 +13,7 @@ export function ResumePdfLanguageSection({ state, styles }: { state: CVState; st
   if (languages.length === 0) return null
 
   return (
-    <ResumePdfSection title={settings.sectionTitles.languages} styles={styles}>
+    <ResumePdfSection title={settings.sectionTitles.languages} styles={styles} headerStyle={settings.sectionHeaderStyle}>
       {settings.languageLayout === 'rows'
         ? (
           <View style={styles.languageList}>

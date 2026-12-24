@@ -1,5 +1,6 @@
 'use client'
 
+import { LayoutPresets } from './LayoutPresets'
 import { DocumentSettings } from './DocumentSettings'
 import { TypographySettings } from './TypographySettings'
 import { SpacingSettings } from './SpacingSettings'
@@ -12,6 +13,10 @@ import { ResetSettingsControl } from './ResetSettingsControl'
 export function SettingsEditor() {
   return (
     <div className="space-y-4">
+      <SettingsPanel title="Layout Presets">
+        <LayoutPresets />
+      </SettingsPanel>
+
       <SettingsPanel title="Appearance">
         <DocumentSettings />
       </SettingsPanel>
@@ -20,7 +25,7 @@ export function SettingsEditor() {
         <TypographySettings />
       </SettingsPanel>
 
-      <SettingsPanel title="Spacing">
+      <SettingsPanel title="Page Margins & Spacing">
         <SpacingSettings />
       </SettingsPanel>
 

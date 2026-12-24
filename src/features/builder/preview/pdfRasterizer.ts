@@ -37,6 +37,7 @@ export class PdfJsRasterizer implements PdfRasterizer {
   private worker: Promise<PdfJsWorker> | null = null
   private surface: RenderSurface | null = null
   private readonly documents = new Set<PdfJsDocument>()
+  private renderTail: Promise<void> = Promise.resolve()
 
   warmUp() {
     void this.loadPdfJs()
@@ -52,7 +53,14 @@ export class PdfJsRasterizer implements PdfRasterizer {
     try {
       const proxy = await withTimeout(task.promise, DOCUMENT_LOAD_TIMEOUT_MS, 'The PDF preview worker did not respond.')
       const pages = await readGeometry(proxy)
-      const document = new PdfJsDocument(proxy, task, pages, (scale, pageWidth, pageHeight) => this.surfaceFor(scale, pageWidth, pageHeight), (doc) => this.documents.delete(doc))
+      const document = new PdfJsDocument(
+        proxy,
+        task,
+        pages,
+        (scale, pageWidth, pageHeight) => this.surfaceFor(scale, pageWidth, pageHeight),
+        (work) => this.enqueueRender(work),
+        (doc) => this.documents.delete(doc),
+      )
       this.documents.add(document)
       return document
     } catch (error) {
@@ -67,6 +75,12 @@ export class PdfJsRasterizer implements PdfRasterizer {
     this.documents.clear()
     this.resetWorker()
     this.surface = null
+  }
+
+  private enqueueRender<T>(work: () => Promise<T>): Promise<T> {
+    const next = this.renderTail.then(work, work)
+    this.renderTail = next.then(() => undefined, () => undefined)
+    return next
   }
 
   private loadPdfJs(): Promise<PdfJs> {
@@ -101,8 +115,10 @@ export class PdfJsRasterizer implements PdfRasterizer {
     const width = Math.max(1, Math.floor(pageWidth * scale))
     const height = Math.max(1, Math.floor(pageHeight * scale))
     if (!this.surface) this.surface = createSurface(width, height)
+    // Always reset dimensions to clear bitmap, clip, save stack, and transform state.
     this.surface.canvas.width = width
     this.surface.canvas.height = height
+    this.surface.context.setTransform(1, 0, 0, 1, 0, 0)
     return { ...this.surface, width, height }
   }
 }
@@ -112,6 +128,7 @@ class PdfJsDocument implements RasterDocument {
   private readonly proxy: PDFDocumentProxy
   private readonly task: PDFDocumentLoadingTask
   private readonly surfaceFor: (scale: number, width: number, height: number) => RenderSurface & { width: number, height: number }
+  private readonly enqueueRender: <T>(work: () => Promise<T>) => Promise<T>
   private readonly onDestroy: (document: PdfJsDocument) => void
   private released = false
 
@@ -124,37 +141,42 @@ class PdfJsDocument implements RasterDocument {
     task: PDFDocumentLoadingTask,
     pages: readonly PageGeometry[],
     surfaceFor: PdfJsDocument['surfaceFor'],
+    enqueueRender: PdfJsDocument['enqueueRender'],
     onDestroy: (document: PdfJsDocument) => void,
   ) {
     this.proxy = proxy
     this.task = task
     this.pages = pages
     this.surfaceFor = surfaceFor
+    this.enqueueRender = enqueueRender
     this.onDestroy = onDestroy
   }
 
-  async renderPage(index: number, scale: number, signal: AbortSignal): Promise<ImageBitmap> {
-    if (signal.aborted || this.released) throw new PreviewError('aborted', 'Rendering was stopped.')
-    const page = await this.proxy.getPage(index + 1)
-    try {
-      const geometry = this.pages[index]
-      const surface = this.surfaceFor(scale, geometry.width, geometry.height)
-      const viewport = page.getViewport({ scale: surface.width / geometry.width })
-      const task = page.render({ canvas: null, canvasContext: surface.context as CanvasRenderingContext2D, viewport })
-      const stop = () => task.cancel()
-      signal.addEventListener('abort', stop, { once: true })
+  renderPage(index: number, scale: number, signal: AbortSignal): Promise<ImageBitmap> {
+    return this.enqueueRender(async () => {
+      if (signal.aborted || this.released) throw new PreviewError('aborted', 'Rendering was stopped.')
+      const page = await this.proxy.getPage(index + 1)
       try {
-        await withTimeout(task.promise, PAGE_RENDER_TIMEOUT_MS, 'Rendering a PDF page took too long.')
-      } catch (error) {
-        task.cancel()
-        throw signal.aborted ? new PreviewError('aborted', 'Rendering was stopped.') : toPreviewError(error)
+        const geometry = this.pages[index]
+        const surface = this.surfaceFor(scale, geometry.width, geometry.height)
+        const viewport = page.getViewport({ scale: surface.width / geometry.width })
+        const task = page.render({ canvas: null, canvasContext: surface.context as CanvasRenderingContext2D, viewport })
+        const stop = () => task.cancel()
+        signal.addEventListener('abort', stop, { once: true })
+        try {
+          await withTimeout(task.promise, PAGE_RENDER_TIMEOUT_MS, 'Rendering a PDF page took too long.')
+        } catch (error) {
+          task.cancel()
+          await task.promise.catch(() => undefined)
+          throw signal.aborted ? new PreviewError('aborted', 'Rendering was stopped.') : toPreviewError(error)
+        } finally {
+          signal.removeEventListener('abort', stop)
+        }
+        return await toBitmap(surface.canvas)
       } finally {
-        signal.removeEventListener('abort', stop)
+        page.cleanup()
       }
-      return await toBitmap(surface.canvas)
-    } finally {
-      page.cleanup()
-    }
+    })
   }
 
   destroy() {

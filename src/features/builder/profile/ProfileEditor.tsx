@@ -79,13 +79,18 @@ export function ProfileEditor() {
         />
       </FormField>
 
-      <FormField label="Professional Summary">
-        <TextArea
-          placeholder="Brief overview of your career and skills..."
-          value={profile.summary}
-          onChange={(e) => handleChange('summary', e.target.value)}
-        />
-      </FormField>
+      <div>
+        <FormField label="Professional Summary">
+          <TextArea
+            placeholder="Brief overview of your career and skills..."
+            value={profile.summary}
+            onChange={(e) => handleChange('summary', e.target.value)}
+          />
+        </FormField>
+        <p className="mt-1.5 text-[10px] text-ink-4">
+          {profile.summary.trim().length} characters · Aim for 80-600 characters (2-4 concise lines).
+        </p>
+      </div>
     </div>
   )
 }

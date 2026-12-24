@@ -3,6 +3,7 @@ import { type Settings } from '@/features/cv/model/types'
 import { PAGE_PADDING_HORIZONTAL, PAGE_PADDING_VERTICAL } from './resumePdfGeometry'
 import { resolveDateFont, resolvePdfFont } from './resumePdfFontHelpers'
 import {
+  clampPdfSetting,
   compact,
   MAX_PDF_LINE_HEIGHT,
   MIN_PDF_LINE_HEIGHT,
@@ -21,25 +22,33 @@ export function createResumePdfStyles(settings: Settings) {
   const sectionSpacing = scaleSpacing(settings.sectionSpacing, 0.6, 0, 30)
   const profileSpacing = scaleSpacing(settings.profileSpacing, 0.8, 0, 32)
 
-  const topBarHeight = settings.topBarHeight ?? 3
-  const contactGap = settings.contactGap ?? 14
-  const summaryGap = settings.summaryGap ?? 8
-  const titleMetaGap = settings.titleMetaGap ?? 1
-  const descriptionGap = settings.descriptionGap ?? 3
-  const workEntryGap = settings.workEntryGap ?? 8
-  const educationEntryGap = settings.educationEntryGap ?? 8
-  const projectEntryGap = settings.projectEntryGap ?? 8
+  const pageMarginX = clampPdfSetting(settings.pageMarginX, PAGE_PADDING_HORIZONTAL, 24, 72)
+  const pageMarginY = clampPdfSetting(settings.pageMarginY, PAGE_PADDING_VERTICAL, 20, 64)
+  const sectionHeadingGap = clampPdfSetting(settings.sectionHeadingGap, 6, 2, 16)
+  const headerAlignment = settings.headerAlignment === 'center' ? 'center' : 'left'
+  const sectionHeaderStyle = settings.sectionHeaderStyle ?? 'accent'
+
+  const topBarHeight = clampPdfSetting(settings.topBarHeight, 3, 0, 16)
+  const contactGap = clampPdfSetting(settings.contactGap, 14, 0, 24)
+  const summaryGap = clampPdfSetting(settings.summaryGap, 8, 0, 20)
+  const titleMetaGap = clampPdfSetting(settings.titleMetaGap, 1, 0, 10)
+  const descriptionGap = clampPdfSetting(settings.descriptionGap, 3, 0, 12)
+  const workEntryGap = clampPdfSetting(settings.workEntryGap, 8, 0, 24)
+  const educationEntryGap = clampPdfSetting(settings.educationEntryGap, 8, 0, 24)
+  const projectEntryGap = clampPdfSetting(settings.projectEntryGap, 8, 0, 24)
   const languageLineHeight = compact(settings.languageLineHeight ?? lineHeight, 0, MIN_PDF_LINE_HEIGHT, MAX_PDF_LINE_HEIGHT)
-  const bulletRowMarginBottom = scaleBulletRowMargin(lineHeight)
+  const bulletRowMarginBottom = settings.bulletGap !== undefined
+    ? clampPdfSetting(settings.bulletGap, scaleBulletRowMargin(lineHeight), 0, 8)
+    : scaleBulletRowMargin(lineHeight)
   // Wide enough for the bullet glyph in every core font (Courier is 0.6 em).
   const bulletMarkerWidth = Math.ceil(bodySize * 0.6)
 
   return StyleSheet.create({
     page: {
-      paddingTop: PAGE_PADDING_VERTICAL,
-      paddingRight: PAGE_PADDING_HORIZONTAL,
-      paddingBottom: PAGE_PADDING_VERTICAL,
-      paddingLeft: PAGE_PADDING_HORIZONTAL,
+      paddingTop: pageMarginY,
+      paddingRight: pageMarginX,
+      paddingBottom: pageMarginY,
+      paddingLeft: pageMarginX,
       fontFamily,
       fontSize: bodySize,
       lineHeight,
@@ -53,10 +62,10 @@ export function createResumePdfStyles(settings: Settings) {
     accentRule: {
       height: topBarHeight,
       backgroundColor: settings.themeColor,
-      marginTop: -PAGE_PADDING_VERTICAL,
-      marginRight: -PAGE_PADDING_HORIZONTAL,
-      marginBottom: PAGE_PADDING_VERTICAL - topBarHeight,
-      marginLeft: -PAGE_PADDING_HORIZONTAL,
+      marginTop: -pageMarginY,
+      marginRight: -pageMarginX,
+      marginBottom: Math.max(0, pageMarginY - topBarHeight),
+      marginLeft: -pageMarginX,
     },
     header: {
       width: '100%',
@@ -73,6 +82,7 @@ export function createResumePdfStyles(settings: Settings) {
       color: '#111418',
       lineHeight: 1.1,
       letterSpacing: -0.2,
+      textAlign: headerAlignment === 'center' ? 'center' : 'left',
       marginBottom: 8,
     },
     contactWrap: {
@@ -81,7 +91,7 @@ export function createResumePdfStyles(settings: Settings) {
       minWidth: 0,
       flexDirection: 'row',
       flexWrap: 'wrap',
-      justifyContent: 'space-between',
+      justifyContent: headerAlignment === 'center' ? 'center' : 'space-between',
       rowGap: 3,
       columnGap: contactGap,
     },
@@ -135,7 +145,14 @@ export function createResumePdfStyles(settings: Settings) {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 6,
-      marginBottom: 6,
+      marginBottom: sectionHeadingGap,
+      ...(sectionHeaderStyle === 'rule'
+        ? {
+            borderBottomWidth: 1,
+            borderBottomColor: settings.themeColor,
+            paddingBottom: 2.5,
+          }
+        : {}),
     },
     sectionTick: {
       width: 4,
@@ -147,7 +164,7 @@ export function createResumePdfStyles(settings: Settings) {
       minWidth: 0,
       flexShrink: 1,
       fontSize: headingSize,
-      color: '#111418',
+      color: sectionHeaderStyle === 'accent' ? '#111418' : settings.themeColor,
       fontWeight: 600,
       // No letterSpacing: tracking is written as a gap between every glyph, which
       // text extractors read as spaces ("E X P E R I E N C E").
@@ -172,7 +189,7 @@ export function createResumePdfStyles(settings: Settings) {
       minWidth: 0,
       flexDirection: 'row',
       justifyContent: 'space-between',
-      alignItems: 'baseline',
+      alignItems: 'flex-start',
       gap: 12,
     },
     entryTitle: {

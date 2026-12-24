@@ -7,6 +7,7 @@ export interface CVContextValue {
   persistence: CVPersistence
   updateProfileField: (field: keyof Profile, value: string) => void
   updateSettingsField: <K extends keyof Settings>(field: K, value: Settings[K]) => void
+  patchSettings: (patch: Partial<Settings>) => void
   addSectionItem: (sectionKey: RepeatableSectionKey) => void
   updateSectionItem: (sectionKey: RepeatableSectionKey, id: string, field: string, value: unknown) => void
   removeSectionItem: (sectionKey: RepeatableSectionKey, id: string) => void

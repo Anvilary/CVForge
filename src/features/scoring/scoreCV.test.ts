@@ -82,6 +82,51 @@ describe('scoreCV scoring method v3', () => {
     expect(scoreCV(state).issues.find((issue) => issue.id === 'compactness')?.points).toBe(6)
   })
 
+  it('recognizes strong English and PT-PT action verbs while leaving passive openers penalized', () => {
+    const strongEn = strongEnglishState()
+    strongEn.resume.workExperience[0].bullets = [
+      'Redesigned checkout webhooks to cut p95 latency by 42%.',
+      'Mentored four engineers through RFC reviews and on-call drills.',
+    ]
+    strongEn.resume.workExperience[1].bullets = [
+      'Architected multi-region failover across three availability zones.',
+      'Migrated billing ledgers with zero downtime.',
+    ]
+    strongEn.resume.projects[0].bullets = [
+      'Standardized CI migration checks used by 40 teams.',
+    ]
+    expect(scoreCV(strongEn).issues.find((issue) => issue.id === 'action-language')).toMatchObject({
+      status: 'pass',
+      points: 6,
+    })
+
+    const strongPt = strongPortugueseState()
+    strongPt.resume.workExperience[0].bullets = [
+      'Liderou a transformação do motor transacional com redução de 42% na latência.',
+      'Concebeu o coordenador de consenso tolerante a falhas.',
+    ]
+    strongPt.resume.workExperience[1].bullets = [
+      'Desenvolveu protocolos de compressão para poupar 35% de largura de banda.',
+      'Padronizou pipelines de integração contínua em 9 equipas.',
+    ]
+    strongPt.resume.projects[0].bullets = [
+      'Implementou monitorização proativa de alertas críticos.',
+    ]
+    expect(scoreCV(strongPt).issues.find((issue) => issue.id === 'action-language')).toMatchObject({
+      status: 'pass',
+      points: 6,
+    })
+
+    const passive = strongEnglishState()
+    passive.resume.workExperience[0].bullets = ['Responsible for maintaining internal dashboards.']
+    passive.resume.workExperience[1].bullets = ['Worked on backend API integrations with partner teams.']
+    passive.resume.projects[0].bullets = ['Helped with release checklist documentation.']
+    expect(scoreCV(passive).issues.find((issue) => issue.id === 'action-language')).toMatchObject({
+      status: 'fail',
+      points: 0,
+    })
+  })
+
   it('reduces parseability when extraction is malformed or image-only', () => {
     const healthyPages = [
       page('Alex Morgan\nExperience\nBuilt reliable products for 12,000 users. '.repeat(12)),

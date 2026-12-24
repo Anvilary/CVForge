@@ -109,6 +109,8 @@ export const BulletVisibilitySchema = z.object({
 
 export const DescriptionModeSchema = z.enum(['bullets', 'paragraph']);
 export const LanguageLayoutSchema = z.enum(['inline', 'rows']);
+export const HeaderAlignmentSchema = z.enum(['left', 'center']);
+export const SectionHeaderStyleSchema = z.enum(['accent', 'rule', 'minimal']);
 
 export const SectionTitlesSchema = z.object({
   workExperience: z.string().default('Work Experience'),
@@ -163,6 +165,12 @@ export const SettingsSchema = z.object({
     customSections: 'bullets',
   }),
   languageLayout: LanguageLayoutSchema.default('inline'),
+  headerAlignment: HeaderAlignmentSchema.default('left'),
+  sectionHeaderStyle: SectionHeaderStyleSchema.default('accent'),
+  pageMarginX: z.number().default(50),
+  pageMarginY: z.number().default(34),
+  sectionHeadingGap: z.number().default(6),
+  bulletGap: z.number().optional(),
   topBarHeight: z.number().default(3),
   contactGap: z.number().default(14),
   summaryGap: z.number().default(8),

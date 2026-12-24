@@ -6,6 +6,7 @@ export type MoveDirection = 'up' | 'down'
 export type CVAction =
   | { type: 'UPDATE_PROFILE_FIELD'; field: keyof Profile; value: string }
   | { type: 'UPDATE_SETTINGS_FIELD'; field: keyof Settings; value: unknown }
+  | { type: 'PATCH_SETTINGS'; patch: Partial<Settings> }
   | { type: 'ADD_SECTION_ITEM'; sectionKey: RepeatableSectionKey }
   | { type: 'UPDATE_SECTION_ITEM'; sectionKey: RepeatableSectionKey; id: string; field: string; value: unknown }
   | { type: 'REMOVE_SECTION_ITEM'; sectionKey: RepeatableSectionKey; id: string }

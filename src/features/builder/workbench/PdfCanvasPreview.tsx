@@ -87,6 +87,7 @@ export function PdfCanvasPreview({
       {hasPages && (
         <PreviewDock
           actionSlot={actionSlot}
+          pageCount={pages.length}
           zoom={zoom}
           fitMode={fitMode}
           onZoomOut={zoomOut}
