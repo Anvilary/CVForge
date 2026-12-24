@@ -9,20 +9,39 @@ interface PreviewDockProps {
   actionSlot: ReactNode
   zoom: number
   fitMode: boolean
+  label?: string
+  pageCount?: number
   onZoomOut: () => void
   onZoomIn: () => void
   onFit: () => void
 }
 
-export function PreviewDock({ actionSlot, zoom, fitMode, onZoomOut, onZoomIn, onFit }: PreviewDockProps) {
+export function PreviewDock({
+  actionSlot,
+  zoom,
+  fitMode,
+  label = 'PDF preview controls',
+  pageCount,
+  onZoomOut,
+  onZoomIn,
+  onFit,
+}: PreviewDockProps) {
   return (
     <div className="sticky w-full flex justify-center z-10 pointer-events-none px-1" style={{ bottom: '8px' }}>
       <div
         role="toolbar"
-        aria-label="PDF preview controls"
+        aria-label={label}
         className="pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-1 bg-bg-2/80 backdrop-blur-sm p-1.5 rounded-xl border border-border shadow-lg"
       >
         {actionSlot}
+        {pageCount && pageCount > 0 ? (
+          <span
+            className="hidden sm:inline text-[11px] font-mono text-ink-3 px-1.5 select-none"
+            data-testid="preview-page-count"
+          >
+            {pageCount} {pageCount === 1 ? 'page' : 'pages'}
+          </span>
+        ) : null}
         <DockSeparator />
         <button
           type="button"
