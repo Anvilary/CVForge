@@ -10,7 +10,7 @@ export function ResumePdfCustomSections({ items, styles, settings }: { items: Cu
   return (
     <>
       {items.filter((item) => hasCustomSectionContent(item, visible)).map((item) => (
-        <ResumePdfSection key={item.id} title={cleanText(item.title)} styles={styles}>
+        <ResumePdfSection key={item.id} title={cleanText(item.title)} styles={styles} headerStyle={settings.sectionHeaderStyle}>
           {mode === 'paragraph'
             ? <ResumePdfParagraph bullets={item.bullets} styles={styles} visible={visible} />
             : <ResumePdfBullets bullets={item.bullets} styles={styles} visible={visible} />

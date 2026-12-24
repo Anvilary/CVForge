@@ -12,6 +12,7 @@ function createCVActions(dispatch: Dispatch<CVAction>): CVActions {
   return {
     updateProfileField: (field, value) => dispatch({ type: 'UPDATE_PROFILE_FIELD', field, value }),
     updateSettingsField: (field, value) => dispatch({ type: 'UPDATE_SETTINGS_FIELD', field, value }),
+    patchSettings: (patch) => dispatch({ type: 'PATCH_SETTINGS', patch }),
     addSectionItem: (sectionKey) => dispatch({ type: 'ADD_SECTION_ITEM', sectionKey }),
     updateSectionItem: (sectionKey, id, field, value) => dispatch({ type: 'UPDATE_SECTION_ITEM', sectionKey, id, field, value }),
     removeSectionItem: (sectionKey, id) => dispatch({ type: 'REMOVE_SECTION_ITEM', sectionKey, id }),

@@ -1,5 +1,6 @@
 import { Text, View } from '@react-pdf/renderer'
 import { type ReactNode } from 'react'
+import { type SectionHeaderStyle } from '@/features/cv/model/types'
 import { cleanList, cleanText } from '@/shared/utils/resume-formatting'
 import { type PdfStyles } from './types'
 
@@ -15,22 +16,31 @@ const LEADING_MARKER = /^[\u2022*-]\s+/
 interface ResumePdfSectionProps {
   title: string
   styles: PdfStyles
+  headerStyle?: SectionHeaderStyle
   lead?: ReactNode
   leadMinPresenceAhead?: number
   children?: ReactNode
 }
 
-export function ResumePdfSection({ title, styles, lead, leadMinPresenceAhead, children }: ResumePdfSectionProps) {
+export function ResumePdfSection({
+  title,
+  styles,
+  headerStyle = 'accent',
+  lead,
+  leadMinPresenceAhead,
+  children,
+}: ResumePdfSectionProps) {
   const heading = cleanText(title) || 'Section'
+  const showAccentShapes = headerStyle === 'accent'
   const header = (
     <View
       style={lead ? styles.sectionHeader : [styles.section, styles.sectionHeader]}
       wrap={false}
       minPresenceAhead={lead ? undefined : 56}
     >
-      <View style={styles.sectionTick} />
+      {showAccentShapes && <View style={styles.sectionTick} />}
       <Text style={styles.sectionTitleText}>{heading}</Text>
-      <View style={styles.sectionRule} />
+      {showAccentShapes && <View style={styles.sectionRule} />}
     </View>
   )
 

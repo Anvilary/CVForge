@@ -344,4 +344,73 @@ describe('Language layout and header contact distribution', () => {
     expect(styles.contactValue.flexShrink).toBe(1)
     expect(styles.contactValue.minWidth).toBe(0)
   })
+
+  it('backfills margin, heading gap, alignment, and heading style defaults for legacy CVs', () => {
+    const legacy = JSON.parse(JSON.stringify(defaultCVState)) as Record<string, unknown>
+    const settings = legacy.settings as Record<string, unknown>
+    delete settings.pageMarginX
+    delete settings.pageMarginY
+    delete settings.sectionHeadingGap
+    delete settings.headerAlignment
+    delete settings.sectionHeaderStyle
+    delete settings.bulletGap
+
+    const parsed = parseCVState(legacy)
+    expect(parsed).not.toBeNull()
+    expect(parsed!.settings.pageMarginX).toBe(50)
+    expect(parsed!.settings.pageMarginY).toBe(34)
+    expect(parsed!.settings.sectionHeadingGap).toBe(6)
+    expect(parsed!.settings.headerAlignment).toBe('left')
+    expect(parsed!.settings.sectionHeaderStyle).toBe('accent')
+    expect(parsed!.settings.bulletGap).toBeUndefined()
+  })
+
+  it('clamps margins, heading gap, and explicit bullet gap while preserving derived bullet spacing', () => {
+    const clampedHigh = createResumePdfStyles({
+      ...defaultSettings,
+      pageMarginX: 150,
+      pageMarginY: 120,
+      sectionHeadingGap: 40,
+      bulletGap: 25,
+    })
+    expect(clampedHigh.page.paddingLeft).toBe(72)
+    expect(clampedHigh.page.paddingRight).toBe(72)
+    expect(clampedHigh.page.paddingTop).toBe(64)
+    expect(clampedHigh.page.paddingBottom).toBe(64)
+    expect(clampedHigh.sectionHeader.marginBottom).toBe(16)
+    expect(clampedHigh.bulletRow.marginBottom).toBe(8)
+
+    const clampedLow = createResumePdfStyles({
+      ...defaultSettings,
+      pageMarginX: 4,
+      pageMarginY: 4,
+      sectionHeadingGap: 0,
+      bulletGap: -5,
+    })
+    expect(clampedLow.page.paddingLeft).toBe(24)
+    expect(clampedLow.page.paddingRight).toBe(24)
+    expect(clampedLow.page.paddingTop).toBe(20)
+    expect(clampedLow.page.paddingBottom).toBe(20)
+    expect(clampedLow.sectionHeader.marginBottom).toBe(2)
+    expect(clampedLow.bulletRow.marginBottom).toBe(0)
+
+    const derived = createResumePdfStyles({
+      ...defaultSettings,
+      lineHeight: 1.5,
+      bulletGap: undefined,
+    })
+    expect(derived.bulletRow.marginBottom).toBe(scaleBulletRowMargin(1.5))
+  })
+
+  it('centers header name and contact row when headerAlignment is center', () => {
+    const centered = createResumePdfStyles({
+      ...defaultSettings,
+      headerAlignment: 'center',
+      sectionHeaderStyle: 'rule',
+    })
+    expect(centered.name.textAlign).toBe('center')
+    expect(centered.contactWrap.justifyContent).toBe('center')
+    expect(centered.sectionHeader.borderBottomWidth).toBe(1)
+    expect(centered.sectionTitleText.color).toBe(defaultSettings.themeColor)
+  })
 })

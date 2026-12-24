@@ -127,4 +127,29 @@ describe('PDF pagination and entry alignment', () => {
       }
     }
   })
+
+  it.each([
+    { headerStyle: 'accent' as const, headerAlignment: 'left' as const, pageMarginX: 30, pageMarginY: 24 },
+    { headerStyle: 'rule' as const, headerAlignment: 'center' as const, pageMarginX: 50, pageMarginY: 34 },
+    { headerStyle: 'minimal' as const, headerAlignment: 'left' as const, pageMarginX: 60, pageMarginY: 48 },
+    { headerStyle: 'minimal' as const, headerAlignment: 'center' as const, pageMarginX: 30, pageMarginY: 24 },
+  ])('keeps headings intact, text within margins, and zero orphans ($headerStyle, $headerAlignment, $pageMarginX/$pageMarginY)', async ({ headerStyle, headerAlignment, pageMarginX, pageMarginY }) => {
+    const state = buildBoundaryState('A4', 5, 2)
+    state.settings.sectionHeaderStyle = headerStyle
+    state.settings.headerAlignment = headerAlignment
+    state.settings.pageMarginX = pageMarginX
+    state.settings.pageMarginY = pageMarginY
+
+    const { lines, pageLines, minLeft, maxRight, pageWidth } = await extractPdfjsText(await renderResumePdf(state))
+    for (const heading of ['WORK EXPERIENCE', 'EDUCATION', 'SKILLS', 'LANGUAGES']) {
+      expect(lines.filter((line) => line === heading)).toHaveLength(1)
+    }
+    expect(minLeft).toBeGreaterThanOrEqual(pageMarginX - 1)
+    expect(maxRight).toBeLessThanOrEqual(pageWidth - pageMarginX + 1)
+
+    for (let pageIndex = 0; pageIndex < pageLines.length - 1; pageIndex += 1) {
+      const lastLine = pageLines[pageIndex][pageLines[pageIndex].length - 1]
+      expect(SECTION_HEADINGS.has(lastLine), `orphaned heading "${lastLine}" on page ${pageIndex + 1}`).toBe(false)
+    }
+  })
 })

@@ -32,6 +32,7 @@ export function ResumePdfWorkSection({ state, styles }: { state: CVState; styles
     <ResumePdfSection
       title={settings.sectionTitles.workExperience}
       styles={styles}
+      headerStyle={settings.sectionHeaderStyle}
       lead={firstDescription ? firstEntry : <View style={firstIsLast ? undefined : styles.workEntryGroup}>{firstEntry}</View>}
       leadMinPresenceAhead={firstDescription ? 28 : undefined}
     >
