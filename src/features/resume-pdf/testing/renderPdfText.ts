@@ -13,6 +13,7 @@ export async function renderResumePdf(state: CVState): Promise<Uint8Array> {
 
 export interface PdfjsText {
   lines: string[]
+  pageLines: string[][]
   pageWidth: number
   maxRight: number
   minLeft: number
@@ -25,12 +26,14 @@ export async function extractPdfjsText(bytes: Uint8Array): Promise<PdfjsText> {
   const task = pdfjs.getDocument({ data: bytes.slice(), verbosity: 0, useWorkerFetch: false })
   const pdf = await task.promise
   const lines: string[] = []
+  const pageLines: string[][] = []
   let pageWidth = 0
   let maxRight = 0
   let minLeft = Number.POSITIVE_INFINITY
   for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
     const page = await pdf.getPage(pageNumber)
     pageWidth = page.getViewport({ scale: 1 }).width
+    const currentPageLines: string[] = []
     let line = ''
     for (const item of (await page.getTextContent()).items) {
       if (!('str' in item)) continue
@@ -40,12 +43,21 @@ export async function extractPdfjsText(bytes: Uint8Array): Promise<PdfjsText> {
         minLeft = Math.min(minLeft, item.transform[4])
       }
       if (item.hasEOL) {
-        if (line.trim()) lines.push(line.trim())
+        if (line.trim()) {
+          const trimmed = line.trim()
+          lines.push(trimmed)
+          currentPageLines.push(trimmed)
+        }
         line = ''
       }
     }
-    if (line.trim()) lines.push(line.trim())
+    if (line.trim()) {
+      const trimmed = line.trim()
+      lines.push(trimmed)
+      currentPageLines.push(trimmed)
+    }
+    pageLines.push(currentPageLines)
   }
   await task.destroy()
-  return { lines, pageWidth, maxRight, minLeft }
+  return { lines, pageLines, pageWidth, maxRight, minLeft }
 }

@@ -15,21 +15,35 @@ const LEADING_MARKER = /^[\u2022*-]\s+/
 interface ResumePdfSectionProps {
   title: string
   styles: PdfStyles
-  children: ReactNode
+  lead?: ReactNode
+  leadMinPresenceAhead?: number
+  children?: ReactNode
 }
 
-export function ResumePdfSection({ title, styles, children }: ResumePdfSectionProps) {
+export function ResumePdfSection({ title, styles, lead, leadMinPresenceAhead, children }: ResumePdfSectionProps) {
   const heading = cleanText(title) || 'Section'
+  const header = (
+    <View
+      style={lead ? styles.sectionHeader : [styles.section, styles.sectionHeader]}
+      wrap={false}
+      minPresenceAhead={lead ? undefined : 56}
+    >
+      <View style={styles.sectionTick} />
+      <Text style={styles.sectionTitleText}>{heading}</Text>
+      <View style={styles.sectionRule} />
+    </View>
+  )
 
   return (
-    <View style={styles.section} minPresenceAhead={36}>
-      <View style={styles.sectionHeader} wrap={false}>
-        <View style={styles.sectionTick} />
-        <Text style={styles.sectionTitleText}>{heading}</Text>
-        <View style={styles.sectionRule} />
-      </View>
+    <>
+      {lead ? (
+        <View style={styles.section} wrap={false} minPresenceAhead={leadMinPresenceAhead}>
+          {header}
+          {lead}
+        </View>
+      ) : header}
       {children}
-    </View>
+    </>
   )
 }
 

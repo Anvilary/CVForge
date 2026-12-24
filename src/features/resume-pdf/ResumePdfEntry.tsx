@@ -10,6 +10,7 @@ interface ResumePdfEntryProps {
   organizationLink?: unknown
   subtitle?: string
   dates?: string
+  minPresenceAhead?: number
   styles: PdfStyles
 }
 
@@ -20,6 +21,7 @@ export function ResumePdfEntry({
   organizationLink,
   subtitle,
   dates,
+  minPresenceAhead,
   styles,
 }: ResumePdfEntryProps) {
   const cleanTitle = cleanText(title)
@@ -33,7 +35,7 @@ export function ResumePdfEntry({
   const resolvedOrganizationLink = resolveEntryLink(organizationLink)
 
   return (
-    <View style={styles.entry} wrap={false}>
+    <View style={styles.entry} wrap={false} minPresenceAhead={minPresenceAhead}>
       {(cleanTitle || cleanOrganization || cleanDates) && (
         <View style={styles.entryRow}>
           <EntryTitle

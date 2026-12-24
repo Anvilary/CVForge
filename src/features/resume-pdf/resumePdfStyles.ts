@@ -172,7 +172,7 @@ export function createResumePdfStyles(settings: Settings) {
       minWidth: 0,
       flexDirection: 'row',
       justifyContent: 'space-between',
-      alignItems: 'baseline',
+      alignItems: 'flex-start',
       gap: 12,
     },
     entryTitle: {
