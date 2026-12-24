@@ -1,13 +1,24 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { isCvForgeGenerated } from '@/lib/parser/cvForgeDetection'
 import { readableCoreHeadings } from '@/lib/parser/heuristic/sectionDetection'
 import { WorkbenchSectionCard } from '@/shared/components/workbench/WorkbenchSectionCard'
 import { type ParserDocument } from '../upload/parserTypes'
 
-export function ExtractionDiagnostics({ document }: { document: ParserDocument | null }) {
-  const [isExpanded, setIsExpanded] = useState(true)
+export function ExtractionDiagnostics({
+  document,
+  defaultExpanded = true,
+}: {
+  document: ParserDocument | null
+  defaultExpanded?: boolean
+}) {
+  const [isExpanded, setIsExpanded] = useState(defaultExpanded)
+  useEffect(() => {
+    if (document) {
+      setIsExpanded(true)
+    }
+  }, [document])
   const extraction = document?.extraction
   const isForge = extraction ? isCvForgeGenerated(extraction.metadata) : false
   const signals = extraction?.diagnostics.signals ?? []

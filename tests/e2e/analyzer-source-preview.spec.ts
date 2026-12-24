@@ -76,3 +76,28 @@ test('Analyzer Source Viewer renders uploaded PDF pages on canvas with zoom and 
   await expect(page.getByRole('heading', { name: 'Source Viewer' })).toBeVisible()
   await expect(pages).toHaveCount(0)
 })
+
+test('Builder preview dock shows page count and Analyze handoff prioritizes score ahead of extraction', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/builder')
+  await page.getByLabel('Full Name').fill('Clara Mendes')
+  await page.getByLabel('Professional Summary').fill('Engineer focused on reliable services.')
+
+  const dock = page.getByRole('toolbar', { name: 'PDF preview controls' })
+  await expect(dock.getByTestId('preview-page-count')).toHaveText('1 page', { timeout: 20_000 })
+
+  await dock.getByRole('link', { name: 'Analyze', exact: true }).click()
+  await expect(page).toHaveURL(/\/analyzer\?source=builder$/)
+
+  const scoreCard = page.locator('.workbench-section-card', { hasText: 'ATS-Style CV Analysis' })
+  const extractionCard = page.locator('.workbench-section-card', { hasText: 'Extraction Analysis' })
+  await expect(scoreCard).toBeVisible()
+  await expect(extractionCard).toBeVisible()
+
+  const scoreTop = (await scoreCard.boundingBox())!.y
+  const extractionTop = (await extractionCard.boundingBox())!.y
+  expect(scoreTop).toBeLessThan(extractionTop)
+  await expect(extractionCard.getByText('Upload a PDF to see results.')).toBeHidden()
+  await expect(page.getByRole('link', { name: 'Back to Builder' })).toHaveAttribute('href', '/builder')
+})
+

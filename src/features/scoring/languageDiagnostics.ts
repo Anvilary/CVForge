@@ -5,16 +5,28 @@ import { readableCoreHeadings } from '@/lib/parser/heuristic/sectionDetection'
 export type AnalyzerLanguage = 'en' | 'pt-PT' | 'neutral'
 
 const EN_ACTION_VERBS = [
-  'automated', 'built', 'coordinated', 'created', 'delivered', 'designed',
-  'developed', 'drove', 'implemented', 'improved', 'increased', 'launched',
-  'led', 'managed', 'optimized', 'owned', 'reduced', 'resolved', 'scaled',
-  'shipped', 'streamlined',
+  'accelerated', 'achieved', 'analyzed', 'architected', 'authored', 'automated',
+  'built', 'consolidated', 'coordinated', 'created', 'delivered', 'designed',
+  'developed', 'drove', 'engineered', 'established', 'expanded', 'facilitated',
+  'implemented', 'improved', 'increased', 'launched', 'led', 'maintained',
+  'managed', 'mentored', 'migrated', 'modernized', 'optimized', 'orchestrated',
+  'owned', 'partnered', 'pioneered', 'published', 'redesigned', 'reduced',
+  'refactored', 'remediated', 'resolved', 'revamped', 'saved', 'scaled',
+  'shipped', 'spearheaded', 'standardized', 'streamlined', 'strengthened',
+  'transformed', 'upgraded', 'validated',
 ]
 
 const PT_ACTION_VERBS = [
-  'aumentei', 'automatizei', 'construí', 'coordenei', 'criei', 'desenvolvi',
-  'entreguei', 'geri', 'implementei', 'liderei', 'lancei', 'melhorei',
-  'otimizei', 'reduzi', 'resolvi', 'simplifiquei',
+  'arquitetei', 'arquitetou', 'aumentei', 'aumentou', 'automatizei', 'automatizou',
+  'colaborei', 'colaborou', 'concebi', 'concebeu', 'construí', 'construiu',
+  'coordenei', 'coordenou', 'criei', 'criou', 'desenvolvi', 'desenvolveu',
+  'entreguei', 'entregou', 'estabeleci', 'estabeleceu', 'expandi', 'expandiu',
+  'geri', 'geriu', 'implementei', 'implementou', 'lancei', 'lançou',
+  'liderei', 'liderou', 'melhorei', 'melhorou', 'mentorei', 'mentorou',
+  'migrei', 'migrou', 'modernizei', 'modernizou', 'otimizei', 'otimizou',
+  'padronizei', 'padronizou', 'publiquei', 'publicou', 'redesenhei', 'redesenhou',
+  'reduzi', 'reduziu', 'resolvi', 'resolveu', 'simplifiquei', 'simplificou',
+  'transformei', 'transformou',
 ]
 
 const SECTION_PATTERNS = {

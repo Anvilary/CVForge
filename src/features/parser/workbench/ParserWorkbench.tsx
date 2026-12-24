@@ -157,8 +157,17 @@ function ParserAnalysisPanel(props: {
             <ParserHeuristicAction result={props.document.heuristic} />
           )}
 
-          <ExtractionDiagnostics document={props.document} />
-          <ScorePanel result={props.analysis.score} target={props.analysis.target} />
+          {props.fromBuilder && !props.document ? (
+            <>
+              <ScorePanel result={props.analysis.score} target={props.analysis.target} />
+              <ExtractionDiagnostics document={props.document} defaultExpanded={false} />
+            </>
+          ) : (
+            <>
+              <ExtractionDiagnostics document={props.document} />
+              <ScorePanel result={props.analysis.score} target={props.analysis.target} />
+            </>
+          )}
           <TextPreview document={props.document} />
         </div>
       </div>
